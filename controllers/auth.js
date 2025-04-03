@@ -1,5 +1,6 @@
 const User = require("../model/user");
 const bcrypt = require("bcryptjs");
+const sendEmail = require("../utils/sendEmail");
 const { v4: uuidv4 } = require("uuid");
 
 exports.signUp = async (req, res, next) => {
@@ -37,11 +38,24 @@ exports.signUp = async (req, res, next) => {
       isVerified: false,
     });
 
+    // Generate verification link
+    const verificationLink = `${process.env.BASE_URL}/auth/verify/${verificationToken}`;
+
+    //verification mail message
+    const message = `
+    <h1>Verify your email</h1>
+    <p>click the link to verify your registration on our platform: </p>
+    <a href="${verificationLink}" target="_blank">Verify Email</a>
+    `;
+
+    //send email
+    await sendEmail(email, "Verify Email", message);
+
+    //send successful registration response
     res.status(201).json({
-      message: "User registered successfully",
+      message:
+        "User registered successfully.Please check your email to verify your account",
     });
-    //Generate verification link
-    // const verificationLink = `${process.env.BASE_URL}/auth/verify/${verificationToken}`;
   } catch (error) {
     next(error);
   }
