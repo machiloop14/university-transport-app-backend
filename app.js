@@ -1,7 +1,9 @@
 const express = require("express");
 const bodyParser = require("body-parser");
 const authRoutes = require("./routes/auth");
+const mongoose = require("mongoose");
 const app = express();
+require("dotenv").config();
 
 app.use(bodyParser.json());
 
@@ -21,4 +23,10 @@ app.use((req, res, next) => {
 
 app.use("/auth", authRoutes);
 
-app.listen(8080);
+mongoose
+  .connect(process.env.MONGO_URI)
+  .then(() => {
+    console.log("connection successful");
+    app.listen(8080);
+  })
+  .catch((error) => console.log(error));
