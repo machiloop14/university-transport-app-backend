@@ -9,17 +9,16 @@ exports.signUp = async (req, res, next) => {
 
     // Check if all fields are provided
     if (!fullName || !email | !password) {
-      const error = new Error("All fields must contain a value");
-      error.statusCode = 400;
-      return next(error);
+      return next({ statusCode: 400, message: "All fields are required" });
     }
 
     // Check if the user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      const error = new Error("A user with same email already exists");
-      error.statusCode = 400;
-      return next(error);
+      return next({
+        statusCode: 400,
+        message: "A user with same email already exists",
+      });
     }
 
     // Hash the password before saving
@@ -59,4 +58,8 @@ exports.signUp = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+exports.verifyUser = (req, res, next) => {
+  console.log(req);
 };
