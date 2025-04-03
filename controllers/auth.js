@@ -8,13 +8,17 @@ exports.signUp = async (req, res, next) => {
 
     // Check if all fields are provided
     if (!fullName || !email | !password) {
-      return new Error("All fields must be filled");
+      const error = new Error("All fields must contain a value");
+      error.statusCode = 400;
+      return next(error);
     }
 
     // Check if the user already exists
     const existingUser = await User.findOne({ email });
     if (existingUser) {
-      return new Error("User with same email already exists");
+      const error = new Error("A user with same email already exists");
+      error.statusCode = 400;
+      return next(error);
     }
 
     // Hash the password before saving
@@ -39,6 +43,6 @@ exports.signUp = async (req, res, next) => {
     //Generate verification link
     // const verificationLink = `${process.env.BASE_URL}/auth/verify/${verificationToken}`;
   } catch (error) {
-    throw new Error(error);
+    next(error);
   }
 };

@@ -2,6 +2,7 @@ const express = require("express");
 const bodyParser = require("body-parser");
 const authRoutes = require("./routes/auth");
 const mongoose = require("mongoose");
+const errorHandler = require("./middlewares/errorHandler");
 const app = express();
 require("dotenv").config();
 
@@ -22,6 +23,7 @@ app.use((req, res, next) => {
 });
 
 app.use("/auth", authRoutes);
+app.use(errorHandler);
 
 mongoose
   .connect(process.env.MONGO_URI)
