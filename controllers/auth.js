@@ -2,6 +2,15 @@ const User = require("../model/user");
 const bcrypt = require("bcryptjs");
 const sendEmail = require("../utils/sendEmail");
 const { v4: uuidv4 } = require("uuid");
+const jwt = require("jsonwebtoken");
+
+const generateToken = (userId, fullName, email) => {
+  return jwt.sign(
+    { userId: userId, email: email, fullName: fullName },
+    process.env.JWT_SECRET,
+    { expiresIn: "3d" }
+  );
+};
 
 exports.signUp = async (req, res, next) => {
   try {
@@ -82,6 +91,56 @@ exports.verifyUser = async (req, res, next) => {
     await user.save();
 
     res.status(200).send("Email verified successfully. You can now log in");
+  } catch (error) {
+    next(error);
+  }
+};
+
+exports.login = async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
+    console.log(email, password);
+
+    //check for empty fields
+    if (!email || !password) {
+      return next({ statusCode: 400, message: "All fields are required" });
+    }
+
+    //check for existing user
+    const user = await User.findOne({ email });
+    if (!user) {
+      return next({
+        statusCode: 400,
+        message: "No registered user with such email",
+      });
+    }
+
+    //check if password entered is correct
+    const isPasswordMatch = await bcrypt.compare(password, user.password);
+    if (!isPasswordMatch) {
+      return next({ statusCode: 400, message: "Wrong Password" });
+    }
+
+    //check if user is verified
+    if (!user.isVerified) {
+      return next({
+        statusCode: 400,
+        message: "Please verify your email before logging in",
+      });
+    }
+
+    const authToken = generateToken(user._id, user.fullName, user.email);
+    console.log(authToken);
+
+    res.status(200).json({
+      message: "Login successful",
+      authToken: authToken,
+      user: {
+        id: user._id,
+        fullName: user.fullName,
+        email: user.email,
+      },
+    });
   } catch (error) {
     next(error);
   }
