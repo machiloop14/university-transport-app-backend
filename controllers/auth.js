@@ -60,6 +60,29 @@ exports.signUp = async (req, res, next) => {
   }
 };
 
-exports.verifyUser = (req, res, next) => {
-  console.log(req);
+exports.verifyUser = async (req, res, next) => {
+  try {
+    const { token } = req.params;
+    console.log(token);
+
+    //find user with same verification token as one in link
+    const user = await User.findOne({ verificationToken: token });
+
+    //if no user verificationToken  matches token in link
+    if (!user) {
+      next({
+        statusCode: 400,
+        message: "Invalid or expired verification link",
+      });
+    }
+
+    //if a matching user for verification token is found
+    user.isVerified = true; //set the user to verified
+    user.verificationToken = undefined; //reset the verification token to be undefined in db
+    await user.save();
+
+    res.status(200).send("Email verified successfully. You can now log in");
+  } catch (error) {
+    next(error);
+  }
 };
