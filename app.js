@@ -3,6 +3,7 @@ const bodyParser = require("body-parser");
 const authRoutes = require("./routes/auth");
 const mongoose = require("mongoose");
 const errorHandler = require("./middlewares/errorHandler");
+// const isAuth = require("./middlewares/isAuth");
 const app = express();
 require("dotenv").config();
 
@@ -23,6 +24,11 @@ app.use((req, res, next) => {
 });
 
 app.use("/auth", authRoutes);
+// app.get("/protected-route", isAuth, (req, res) => {
+//   res.status(200).json({ message: "You have access to this protected route!" });
+// });
+
+//must come last
 app.use(errorHandler);
 
 mongoose
