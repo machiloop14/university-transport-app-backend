@@ -16,20 +16,6 @@ exports.signUp = async (req, res, next) => {
   try {
     const { fullName, email, password } = req.body;
 
-    // Check if all fields are provided
-    if (!fullName || !email | !password) {
-      return next({ statusCode: 400, message: "All fields are required" });
-    }
-
-    // Check if the user already exists
-    const existingUser = await User.findOne({ email });
-    if (existingUser) {
-      return next({
-        statusCode: 400,
-        message: "A user with same email already exists",
-      });
-    }
-
     // Hash the password before saving
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
@@ -101,19 +87,8 @@ exports.login = async (req, res, next) => {
     const { email, password } = req.body;
     console.log(email, password);
 
-    //check for empty fields
-    if (!email || !password) {
-      return next({ statusCode: 400, message: "All fields are required" });
-    }
-
     //check for existing user
     const user = await User.findOne({ email });
-    if (!user) {
-      return next({
-        statusCode: 400,
-        message: "No registered user with such email",
-      });
-    }
 
     //check if password entered is correct
     const isPasswordMatch = await bcrypt.compare(password, user.password);
