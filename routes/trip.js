@@ -15,4 +15,6 @@ router.post(
   tripController.bookTrip
 );
 
+router.get("/bookings", isAuth, tripController.getUserBookings);
+
 module.exports = router;
