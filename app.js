@@ -1,6 +1,7 @@
 const express = require("express");
 const bodyParser = require("body-parser");
 const authRoutes = require("./routes/auth");
+const tripRoutes = require("./routes/trip");
 const mongoose = require("mongoose");
 const errorHandler = require("./middlewares/errorHandler");
 // const isAuth = require("./middlewares/isAuth");
@@ -24,6 +25,7 @@ app.use((req, res, next) => {
 });
 
 app.use("/auth", authRoutes);
+app.use("/trip", tripRoutes);
 // app.get("/protected-route", isAuth, (req, res) => {
 //   res.status(200).json({ message: "You have access to this protected route!" });
 // });

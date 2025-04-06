@@ -34,6 +34,33 @@ exports.validateLogin = [
     .withMessage("Length must be at least 8 characters"),
 ];
 
+exports.validateBooking = [
+  body("currentLocation")
+    .notEmpty()
+    .withMessage("Enter a valid current location")
+    .bail()
+    .isString()
+    .withMessage("Enter a valid current location"),
+  body("destination")
+    .notEmpty()
+    .withMessage("Enter a valid destination")
+    .bail()
+    .isString()
+    .withMessage("Enter a valid destination"),
+  body("distance")
+    .notEmpty()
+    .withMessage("Enter a valid distance")
+    .bail()
+    .isNumeric()
+    .withMessage("Enter a valid distance"),
+  body("price")
+    .notEmpty()
+    .withMessage("Enter a valid price")
+    .bail()
+    .isNumeric()
+    .withMessage("Enter a valid price"),
+];
+
 exports.handleValidationErrors = (req, res, next) => {
   const errors = validationResult(req);
   console.log(errors);
